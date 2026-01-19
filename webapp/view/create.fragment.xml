@@ -1,0 +1,393 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout" xmlns:ui="sap.ui"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1" xmlns:smartMultiInput="sap.ui.comp.smartmultiinput"
+	xmlns:smartField="sap.ui.comp.smartfield" xmlns:smartTable="sap.ui.comp.smarttable" xmlns:smartForm="sap.ui.comp.smartform"
+	xmlns:f="sap.ui.layout.form" height="100%" width="100%" xmlns:u="sap.ui.unified">
+	<Dialog title="Create Cross Billing Invoice" id="createInvoiceDialog" contentWidth="90%" contentHeight="90%">
+			<customHeader>
+			<Toolbar>
+				<Title text="Create Invoice" class="sapUiSmallMarginBegin"/>
+				<ToolbarSpacer/>
+				<Button text="Clear" press="clearAllData" tooltip="Clear Screen" type="Transparent"/>
+				<Button icon="sap-icon://decline" press="closepress" tooltip="Close" type="Transparent"/>
+			</Toolbar>
+		</customHeader>
+		<IconTabBar id="idIconTabBarMulti" expanded="{device>/isNoPhone}" class="sapUiResponsiveContentPadding">
+			<items>
+				<IconTabFilter text="Expense Details" key="info">
+					<VBox>
+						<items>
+							<smartForm:SmartForm id="oHeaderFormDecl" app:defaultCheckBoxDisplayBehaviour="OnOff" app:defaultDropDownDisplayBehaviour="idAndDescription"
+								editTogglable="false" title="" editable="true" class="editableForm">
+								<smartForm:Group>
+									<smartForm:GroupElement label="PO No">
+										<Input id="pr" width="60%" valueLiveUpdate="true" liveChange="lengthCheck" submit="onInputChange" placeholder="Enter PO Number"
+											type="Number"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Total invoice Value">
+										<Input id="txtInvvalue" value="" fieldGroupIds="" visible="true" width="60%" editable="false" type="Number" liveChange="onValidateInvoice1"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Total Tax">
+										<Input id="txtTax" value="" fieldGroupIds="" visible="true" width="60%" editable="false" type="Number"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Department/Purchase Group">
+										<Input id="txtDept" value="{resultModel>/Header/Department}" fieldGroupIds="" visible="true" width="60%" editable="false"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Tax Status">
+										<Input id="txtTaxStatus" value="{resultModel>/Header/TaxStatus}" fieldGroupIds="" visible="true" width="60%" editable="true"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Unplanned Del Cost">
+										<Input id="txtunplanned" value="{resultModel>/Header/DelCost}" fieldGroupIds="" change="onUnplannedCostChange" visible="true" width="60%"
+											editable="true" type="Number"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Payment Term ">
+										<Input id="txtTermPayment" value="{resultModel>/Header/ZTERM}" fieldGroupIds="" visible="true" width="60%" editable="true"
+											showValueHelp="true" valueHelpRequest="onValueHelpRequest1" liveChange="f4Edit"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Payment Description">
+										<Input id="txtPaymentDesc" value="{resultModel>/Header/PaymentDesc}" fieldGroupIds="" visible="true" width="60%"
+											tooltip="{resultModel>/Header/PaymentDesc}" editable="false"/>
+									</smartForm:GroupElement>
+								</smartForm:Group>
+								<smartForm:Group>
+									<smartForm:GroupElement label="GST Invoice NO">
+										<Input id="txtgstinvoice" value="{resultModel>/Header/GstInvNo}" change="chInv" required="true" fieldGroupIds="" visible="true" width="60%"
+											editable="true"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="GST Invoice Date">
+										<DatePicker id="oinvoicedate" value="{}" required="true" visible="true" valueFormat="yyyyMMdd" displayFormat="dd.MM.yyyy"
+											change="validateDate" class="" width="60%" editable="true"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Commercial Invoice NO">
+										<Input id="txtcomminvoice" value="" required="true" change="chInv" visible="true" width="60%" editable="true"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Comm Invoice Date">
+										<DatePicker id="ocomminvoicedate" value="" visible="true" required="true" valueFormat="yyyyMMdd" displayFormat="dd.MM.yyyy"
+											change="validateDate" class="" width="60%" editable="true"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Company Name">
+										<Input id="txtcompany" value="{resultModel>/Header/Name2}" editable="false" visible="true" width="60%"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Company code">
+										<Input id="txtcompcode" value="{resultModel>/Header/Bukrs}" editable="false" visible="false" width="60%"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Busniness Place ">
+										<Input id="obusinessplace" value="{resultModel>/BUPLACE}" required="true" fieldGroupIds="" visible="true" width="60%" editable="true"
+											showValueHelp="true" valueHelpRequest="onValueHelpRequest2" liveChange="f4Edit"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Section Code ">
+										<Input id="oseccode" value="{resultModel>/SECTION_CODE}" fieldGroupIds="" showValueHelp="true" valueHelpRequest="onValueHelpRequest3"
+											required="true" visible="true" width="60%" editable="true" liveChange="f4Edit"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Baseline Date">
+										<DatePicker id="obasedate" value="{resultModel>/currentDate}" required="true" visible="true" valueFormat="yyyyMMdd"
+											displayFormat="dd.MM.yyyy" change="validateDate" width="60%" editable="true"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Due Date">
+										<DatePicker id="oduedate" value="" visible="true" valueFormat="yyyyMMdd" displayFormat="dd.MM.yyyy" change="validateDate" width="60%"
+											editable="true"/>
+									</smartForm:GroupElement>
+								</smartForm:Group>
+								<smartForm:Group>
+									<smartForm:GroupElement label="Supplier Name">
+										<Input id="txtsuppname" value="{resultModel>/Header/Name1}" editable="false" visible="true" width="60%"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Supplier No">
+										<Input id="txtsuppname1" value="{resultModel>/Header/Lifnr}" editable="false" visible="false" width="60%"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="GST Location">
+										<Input id="txtgstloc" value="{resultModel>/Header/GstLocation}" editable="false" visible="true" width="60%"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="GST No">
+										<Input id="txtgstno" value="{resultModel>/Header/GstNo}" required="true" editable="true" visible="true" width="60%"
+											change="onGSTInputChange"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="MSME Confirmation">
+										<Input id="txtmsme" value="{resultModel>/Header/Msme}" visible="true" width="60%" editable="false"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Unadjusted Advance">
+										<Input id="txtunadjusted" value="{resultModel>/Header/Advance}" visible="true" width="60%" editable="false"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Bank Account">
+										<Input id="txtbankAc" value="{resultModel>/Header/ACC_NO}" required="true" fieldGroupIds="" visible="true" width="60%" editable="true"
+											showValueHelp="true" valueHelpRequest="onValueHelpRequestBankAc" liveChange="f4Edit"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="Account Holder">
+										<Input id="txtAcHoder" value="{resultModel>/Header/ACC_NAME}" visible="true" width="60%" editable="false"/>
+									</smartForm:GroupElement>
+									<smartForm:GroupElement label="IFSC Code">
+										<Input id="txtIfsc" value="{resultModel>/Header/IFSC_CODE}" visible="true" width="60%" editable="false"/>
+									</smartForm:GroupElement>
+								</smartForm:Group>
+							</smartForm:SmartForm>
+							<f:SimpleForm id="SimpleForm1" layout="ResponsiveGridLayout" labelSpanL="2" emptySpanL="4" columnsL="1" visible="true">
+								<f:content>
+									<Label text="Remarks for Approver" labelFor="inpRem" class="sapUiTinyMarginTop"/>
+									<TextArea rows="3" value="" id="oRemarks" placeholder="Enter remarks...."/>
+								</f:content>
+							</f:SimpleForm>
+							<core:HTML content='&lt;hr/&gt;'></core:HTML>
+							<smartForm:SmartForm id="oApproverForm" editTogglable="false" title="" editable="true" class="editableForm">
+								<smartForm:Group>
+									<smartForm:GroupElement label="Approver 1">
+										<Select id="comboApprover1" items="{ path: '/APPROVER1Set' }" selectedKey="" forceSelection="false" required="true" width="60%">
+											<core:Item key="{APPROVER_1}" text="{APPROVER_1}"/>
+										</Select>
+									</smartForm:GroupElement>
+								</smartForm:Group>
+								<smartForm:Group>
+									<smartForm:GroupElement label="Approver 2">
+										<Select id="comboApprover2" items="{ path: '/APPROVER2Set' }" selectedKey="" forceSelection="false" required="true" width="60%">
+											<core:Item key="{APPROVER_2}" text="{APPROVER_2}"/>
+										</Select>
+									</smartForm:GroupElement>
+								</smartForm:Group>
+								<smartForm:Group>
+									<smartForm:GroupElement label="Approver 3">
+										<Select id="comboApprover3" width="60%" required="true" selectedKey="" items="{/APPROVER3Set}" forceSelection="false">
+											<core:Item key="{APPROVER_3}" text="{APPROVER_3}"/>
+										</Select>
+									</smartForm:GroupElement>
+								</smartForm:Group>
+							</smartForm:SmartForm>
+						</items>
+						<ScrollContainer height="400px" width="100%" vertical="true" horizontal="true" focusable="true" class="sapUiSmallMargin">
+							<Table id="tblItemsPO" visible="true" mode="MultiSelect" select="onRowSelect" selectionChange="onRowSelect"
+								sticky="HeaderToolbar,InfoToolbar,ColumnHeaders" noDataText="No Data Found" updateFinished="onUpdateFinished" headerText=""
+								alternateRowColors="true" items="{resultModel>/Items}" growingThreshold="10" fixedLayout="true" growing="true" growingScrollToLoad="true"
+								includeItemInSelection="true" delete="onDel">
+								<items>
+									<ColumnListItem type="Active">
+										<cells>
+											<Text id="a" text="{resultModel>GrnSrn}"/>
+											<Text id="b" text="{resultModel>Name3}"/>
+											<Text id="c" text="{resultModel>Description}"/>
+											<Text id="d" text="{resultModel>Ebeln}"/>
+											<Text id="e" text="{resultModel>PoItem}"/>
+											<Text id="f" text="{resultModel>TaxCode}"/>
+											<Text id="g" text="{resultModel>Quantity}"/>
+											<Text id="h" text="{resultModel>RecQty}"/>
+											<Text id="i" text="{resultModel>BalQty}"/>
+											<Text id="k" text="{resultModel>Unit}" fieldGroupIds="inputGroup"/>
+											<Text id="l" text="{resultModel>Rate}" fieldGroupIds="inputGroup"/>
+											<Text id="m" text="{resultModel>GstPerc}" fieldGroupIds="inputGroup"/>
+											<Text id="n" text="{resultModel>Amount}"/>
+											<Text text="{resultModel>DELIVERY_COST}" fieldGroupIds="inputGroup"/>
+											<Input value="{resultModel>DEL_TAX_CODE}" showValueHelp="true" valueHelpRequest="onValueHelpRequestTaxCode" liveChange="f4Edit"/>
+											<Input value="" showValueHelp="true" valueHelpRequest="onValueHelpRequestTaxCode" liveChange="f4Edit"/>
+											<Text id="z" text="{resultModel>Matnr}" visible="false"/>
+											<Text id="zz" text="{resultModel>CostCenter}" visible="false"/>
+											<Input required="true" id="o" showValueHelp="true" value="{resultModel>HsnSac}" fieldGroupIds="inputGroup"
+												valueHelpRequest="onValueHelpRequestHsnCode" liveChange="f4Edit"/>
+											<Text id="p" text="{resultModel>Werks}" fieldGroupIds="inputGroup"/>
+											<Text text="{resultModel>newrate}"/>
+											<Text text="{resultModel>WBS_ELEMENT}"/>
+										</cells>
+									</ColumnListItem>
+								</items>
+								<columns>
+									<Column id="aa" width="150px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="GRN/SRN" id="a1" wrapping="true"/>
+									</Column>
+									<Column id="bb" width="170px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="Material Name" id="q1" wrapping="true"/>
+									</Column>
+									<Column id="cc" width="120px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="Cost Center Name" id="k1" wrapping="true"/>
+									</Column>
+									<Column id="dd" width="100px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="PO NO" id="i1" wrapping="true"/>
+									</Column>
+									<Column id="ee" width="100px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="PO Line Item " id="o1" wrapping="true"/>
+									</Column>
+									<Column id="ff" width="80px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="Tax Code" id="p1" wrapping="true"/>
+									</Column>
+									<Column id="gg" width="80px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="Po Qty" id="g1" wrapping="true"/>
+									</Column>
+									<Column id="hh" width="80px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="Received Qty" required="true" id="d1" wrapping="true"/>
+									</Column>
+									<Column id="ll" width="80px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="Bal Qty" id="y1" wrapping="true"/>
+									</Column>
+									<Column id="mm" width="70px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="Unit" id="b1" wrapping="true"/>
+									</Column>
+									<Column id="nn" width="80px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="Rate" id="t1" wrapping="true"/>
+									</Column>
+									<Column id="oo" width="70px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="GST%" id="f1" wrapping="true"/>
+									</Column>
+									<Column id="qq" width="80px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="Amount" id="j1" wrapping="true"/>
+									</Column>
+									<Column id="qqq" width="80px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="Del Cost" wrapping="true"/>
+									</Column>
+									<Column id="rrr" width="100px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="Tax" wrapping="true"/>
+									</Column>
+									<Column id="bbb" width="120px" demandPopin="true" minScreenWidth="Tablet" visible="false">
+										<Label text="Discription" id="qq1" wrapping="true" visible="false"/>
+									</Column>
+									<Column id="bbbb" width="120px" demandPopin="true" minScreenWidth="Tablet" visible="false">
+										<Label text="Discription" id="qqq1" wrapping="true" visible="false"/>
+									</Column>
+									<Column id="ww" width="100px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="HSN/SAC Code" id="v1" wrapping="true"/>
+									</Column>
+									<Column id="tt" width="80px" demandPopin="true" minScreenWidth="Tablet">
+										<Label text="Plant" id="c1" wrapping="true"/>
+									</Column>
+									<Column width="80px" demandPopin="true" minScreenWidth="Tablet" visible="false">
+										<Label text="new rate" wrapping="true"/>
+									</Column>
+									<Column width="80px" demandPopin="true" minScreenWidth="Tablet" visible="false">
+										<Label text="WBS Element" wrapping="true"/>
+									</Column>
+								</columns>
+							</Table>
+						</ScrollContainer>
+						<HBox width="100%" visible="true" class="sapUiSmallMargin">
+							<VBox width="50%">
+								<UploadCollection mode="None" id="attachDialog" uploadUrl="/sap/opu/odata/sap/ZATTACHMENT_SRV/ZSMSet" maximumFilenameLength="100"
+									maximumFileSize="20" multiple="true" instantUpload="false" noDataDescription="Drop Files to upload, or use the Add Button" change="onChange"
+									fileDeleted="onAttachDelete" filenameLengthExceed="onFilenameLengthExceed" fileSizeExceed="onFileSizeExceed" typeMissmatch="onTypeMissmatch"
+									fieldGroupIds="" uploadComplete="onUploadComplete" beforeUploadStarts="onBeforeUploadStarts"
+									fileType="msg,pdf,jpg,jpeg,xlsx,xls,csv,eml,png,txt,doc,docx,zip"
+									mimeType="application/vnd.ms-outlook,pdf,jpeg,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,message/rfc822,png,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/zip"
+									selectionChange="_selfile" noDataText="No attachments "></UploadCollection>
+							</VBox>
+							<List width="500px" xmlns:mvc="sap.ui.core.mvc" xmlns:semantic="sap.f.semantic"
+								xmlns:custom="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1" xmlns:sap.ui.layout="sap.ui.layout"
+								items="{path: '/results'}" id="Attach_list" visible="true" headerText="Uploaded Documents" headerLevel="H4" mode="Delete"
+								delete="ondelAttachment">
+								<items>
+									<StandardListItem icon="sap-icon://attachment" press="openFile" type="Active" title="{FNAME}" infoState="Information" info="{FTYPE}">
+										<customData>
+											<core:CustomData key="fileid" value="{FILEID}" writeToDom="true"/>
+										</customData>
+									</StandardListItem>
+								</items>
+							</List>
+						</HBox>
+						<HBox class="sapUiMediumMargin">
+							<!--<Button id="uploadbtn" type="Emphasized" text="Upload file" press="onStartUpload" class="sapUiSmallMarginEnd" enabled="false"/>-->
+							<Button id="createbtn" type="Emphasized" text="Create" press="onPostData" class="sapUiSmallMarginEnd"/>
+							<Button type="Emphasized" text="Select All" press="checkAll" class="sapUiSmallMarginEnd"/>
+							<Button type="Emphasized" text="Deselect All" press="HandleDeselect" class="sapUiSmallMarginEnd"/>
+						</HBox>
+					</VBox>
+				</IconTabFilter>
+ 
+     <IconTabFilter text="Sales Details" key="sales">
+                        
+                        <!-- ================= TABLE 1 ================= -->
+                        <VBox class="sapUiSmallMargin">
+                            <HBox justifyContent="SpaceBetween" alignItems="Center" class="sapUiSmallMarginBottom" 
+                                  style="background-color: #5899DA; padding: 0.5rem 1rem; border-radius: 4px;">
+                                <Title text=" Table 1" level="H4" 
+                                       class="sapUiTinyMarginTop sapUiTinyMarginBottom" 
+                                       titleStyle="H4" 
+                                       style="color: white;"/>
+                                <Button id="btnAddTable1" 
+                                        text=" Add Item" 
+                                        type="Emphasized" 
+                                        press="onAddTable1"
+                                        icon="sap-icon://add"/>
+                            </HBox>
+
+                            <ScrollContainer height="350px" width="100%" horizontal="true" vertical="true">
+                                <Table id="tblSalesTable1" 
+                                       width="auto" 
+                                       mode="Delete"
+                                    
+                                       delete="onDeleteTable1"
+                                       noDataText="No data available">
+                                    <columns>
+                                        <Column width="120px" demandPopin="true"><Label text="Cross Charge"/></Column>
+                                        <Column width="130px" demandPopin="true"><Label text="Company Code"/></Column>
+                                        <Column width="130px" demandPopin="true"><Label text="Business Place"/></Column>
+                                        <Column width="120px" demandPopin="true"><Label text="Section Code"/></Column>
+                                        <Column width="130px" demandPopin="true"><Label text="Customer Code"/></Column>
+                                        <Column width="100px" demandPopin="true"><Label text="Plant"/></Column>
+                                        <Column width="130px" demandPopin="true"><Label text="WBS Element"/></Column>
+                                        <Column width="130px" demandPopin="true"><Label text="HSN/SAC Code"/></Column>
+                                        <Column width="140px" demandPopin="true"><Label text="Sale Approver 1"/></Column>
+                                        <Column width="140px" demandPopin="true"><Label text="Sale Approver 2"/></Column>
+                                        <Column width="140px" demandPopin="true"><Label text="Sale Approver 3"/></Column>
+                                        <Column width="140px" demandPopin="true"><Label text="Sales Initiator"/></Column>
+                                        <Column width="150px" demandPopin="true"><Label text="Expense Approver 1"/></Column>
+                                        <Column width="150px" demandPopin="true"><Label text="Expense Approver 2"/></Column>
+                                        <Column width="150px" demandPopin="true"><Label text="Expense Approver 3"/></Column>
+                                        <Column width="140px" demandPopin="true"><Label text="Sales Attachment"/></Column>
+                                    </columns>
+    
+  
+                                </Table>
+                            </ScrollContainer>
+
+                            <HBox class="sapUiSmallMarginTop">
+                                <Text text="Total Items: " class="sapUiTinyMarginEnd"/>
+                                <Text id="table1Count" text="0" class="sapUiTinyMarginEnd" />
+                            </HBox>
+                        </VBox>
+
+                        <!-- ================= TABLE 2 ================= -->
+                        <VBox class="sapUiSmallMargin">
+                            <HBox justifyContent="SpaceBetween" alignItems="Center" class="sapUiSmallMarginBottom" 
+                                  style="background-color: #19A979; padding: 0.5rem 1rem; border-radius: 4px;">
+                                <Title text=" Table 2" level="H4" 
+                                       class="sapUiTinyMarginTop sapUiTinyMarginBottom"
+                                       style="color: white;"/>
+                                <Button id="btnAddTable2" 
+                                        text=" Add Item" 
+                                        type="Emphasized" 
+                                        press="onAddTable2"
+                                        icon="sap-icon://add"/>
+                            </HBox>
+
+                            <ScrollContainer height="350px" width="100%" horizontal="true" vertical="true">
+                                <Table id="tblSalesTable2" 
+                                       width="auto" 
+                                       mode="Delete"
+                                       delete="onDeleteTable2"
+                                       noDataText="No data available">
+                                    <columns>
+                                        <Column width="130px" demandPopin="true"><Label text="GL Account"/></Column>
+                                        <Column width="160px" demandPopin="true"><Label text="GL Name"/></Column>
+                                        <Column width="110px" demandPopin="true"><Label text="Tax Code"/></Column>
+                                        <Column width="120px" demandPopin="true"><Label text="Received Qty"/></Column>
+                                        <Column width="80px" demandPopin="true"><Label text="Unit"/></Column>
+                                        <Column width="110px" demandPopin="true"><Label text="Rate"/></Column>
+                                        <Column width="90px" demandPopin="true"><Label text="GST %"/></Column>
+                                        <Column width="110px" demandPopin="true"><Label text="Amount"/></Column>
+                                        <Column width="130px" demandPopin="true"><Label text="Tax Amount"/></Column>
+                                        <Column width="160px" demandPopin="true"><Label text="Total Invoice Value"/></Column>
+                                        <Column width="150px" demandPopin="true"><Label text="Sales GL Account"/></Column>
+                                        <Column width="180px" demandPopin="true"><Label text="Sales GL Description"/></Column>
+                                        <Column width="140px" demandPopin="true"><Label text="Sales Tax Code"/></Column>
+                                        <Column width="130px" demandPopin="true"><Label text="Profit Centre"/></Column>
+                                       
+                                    </columns>
+                                </Table>
+                            </ScrollContainer>
+
+                            <HBox class="sapUiSmallMarginTop">
+                                <Text text="Total Items: " class="sapUiTinyMarginEnd"/>
+                                <Text id="table2Count" text="0" class="sapUiTinyMarginEnd"/>
+                            </HBox>
+                        </VBox>
+
+                    </IconTabFilter>
+
+
+			</items>
+		
+			
+		</IconTabBar>
+	</Dialog>
+</core:FragmentDefinition>

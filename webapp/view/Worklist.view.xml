@@ -1,0 +1,132 @@
+<mvc:View
+	controllerName="com.crossbilling.ZCross_Company_Billing.controller.Worklist"
+	xmlns="sap.m"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:semantic="sap.f.semantic"
+	xmlns:footerbar="sap.ushell.ui.footerbar"   xmlns:smartFilterBar="sap.ui.comp.smartfilterbar"	xmlns:smartTable="sap.ui.comp.smarttable" 	xmlns:layout="sap.ui.layout.form" xmlns:core="sap.ui.core">
+
+	<Page>
+		<headerContent>
+			<OverflowToolbar id="otbheader">
+				<Label text=""/>
+				<ToolbarSpacer id="tb1"/>
+				<RadioButtonGroup id="poreq" visible="true" select="handleradio" columns="5" class="sapUiSmallMarginEnd">
+					<RadioButton text="Cross Billing With PO" selected="true" id="invPO"/>
+					<RadioButton text="Cross Billing Without PO" id="invWoPO"/>
+					<!--<RadioButton text="Down Payment Advance Request" id="dpWoPO"/>-->
+					<!--<RadioButton text="Credit Note" id="dpcn"/>-->
+				</RadioButtonGroup>
+				<Button id = "btnCreateScreen" text="Create" press="onpressCreateBtn" type="Emphasized"/>
+			</OverflowToolbar>
+		</headerContent>
+		<VBox class="sapUiSmallMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
+			<HBox class="sapUiSmallMarginBegin sapUiSmallMarginEnd">
+				<VBox class="sapUiSmallMargin">
+					<Label text="Date"/>
+					<DateRangeSelection id="ddatesel" change="getDates"/>
+				</VBox>
+				<VBox class="sapUiSmallMargin">
+					<Label text="Department No"/>
+					<Input id="idDepartment" placeholder="Select Department" value="{poModel>/PURGROUPSet}" showValueHelp="true"
+						valueHelpRequest="onValueHelpRequestDepartment" liveChange="f4Edit"/>
+				</VBox>
+				<VBox class="sapUiSmallMargin">
+					<Label text="Plant"/>
+					<Input id="idPurchasingPlant" placeholder="Select Plants" value="{poModel>/PLANTSet}" showValueHelp="true"
+						valueHelpRequest="onValueHelpRequestPurchasingPlant" liveChange="f4Edit"/>
+				</VBox>
+				<VBox class="sapUiSmallMargin">
+					<Label text="Company Code"/>
+					<Input id="idcompanyCode" placeholder="Select Company Code" value="{poModel>/COMPANYCODESet}" showValueHelp="true"
+						valueHelpRequest="onValueHelpRequestCompanyCode" liveChange="f4Edit"/>
+				</VBox>
+				<VBox class="sapUiSmallMargin">
+					<Label text="Vendor"/>
+					<Input id="idvendor" placeholder="Select Vendor" value="{poModel>/VENDORSet}" showValueHelp="true"
+						valueHelpRequest="onValueHelpRequestVendor" liveChange="f4Edit"/>
+				</VBox>
+				<VBox class="sapUiSmallMargin">
+					<Label text="Status"/>
+					<ComboBox id="selectStatus" placeholder="Select Status">
+						<core:Item key="I" text="INITIATED"/>
+						<core:Item key="C" text="COMPLETED"/>
+						<core:Item key="R" text="REJECTED"/>
+						<core:Item key="1" text="Level 1 completed"/>
+						<core:Item key="2" text="Level 2 completed"/>
+						<core:Item key="3" text="Level 3 completed"/>
+						<core:Item key="4" text="Level 4 completed"/>
+					</ComboBox >
+				</VBox>
+			</HBox>
+			<HBox justifyContent="End" width="100%">
+				<Button text="Reset filters" press="onResetFilters" type="Emphasized" class="sapUiSmallMarginEnd"/>
+				<Button text="Go" press="onGoPress" width="5rem" type="Emphasized"/>
+			</HBox>
+		</VBox>
+		<VBox id="idContentVBox" class="sapUiSmallMarginBegin">
+			<Table id="oinvoice" visible="true" sticky="HeaderToolbar,InfoToolbar,ColumnHeaders" width="auto" noDataText="No Data Found"
+				updateFinished="onUpdateFinishedview" alternateRowColors="true" items="{poModel>/Items}" growingThreshold="50" fixedLayout="false"
+				growing="true" growingScrollToLoad="true" includeItemInSelection="true">
+				<items>
+					<ColumnListItem type="Navigation" press="onNavigate">
+						<cells>
+							<Button icon="sap-icon://edit" type="Transparent" press="onEditItem"
+								enabled="{= (${poModel>Remarks} === 'REJECTED' || ${poModel>Remarks} === 'INITIATED' || ${poModel>Remarks} === '') ? true : false}"/>
+							<Text id="Req" text="{poModel>ReqId}"/>
+							<Text id="Doc" text="{poModel>Belnr}"/>
+							<Text id="pono" text="{poModel>Ebeln}"/>
+							<Text id="pending" text="{poModel>Remarks}"/>
+							<Text id="supplier" text="{poModel>Name1}"/>
+							<Text id="dept" text="{poModel>Department}"/>
+							<Text id="invoice" text="{poModel>InvVal}"/>
+							<Text id="Status" text="{poModel>Status}"/>
+							<Text
+								text="{path: 'poModel>CreatedOn', type: 'sap.ui.model.type.Date', formatOptions: { source: { pattern: 'yyyyMMdd' }, pattern: 'dd.MM.yyyy' }}"/>
+						</cells>
+					</ColumnListItem>
+				</items>
+				<columns>
+					<Column id="col00" width="10px">
+						<Label text="" id="od" wrapping="true"/>
+					</Column>
+					<Column id="colReq" visible="false">
+						<Label text="Request No" wrapping="true"/>
+					</Column>
+					<Column id="col0">
+						<Label text="Documnet No" id="odoc" wrapping="true"/>
+					</Column>
+					<Column id="column1">
+						<Label text="Po No" id="opono" wrapping="true"/>
+					</Column>
+					<Column id="colum11">
+						<Label text="Status" id="opending" wrapping="true"/>
+					</Column>
+					<Column id="column2">
+						<Label text="Supplier" id="osupplier" wrapping="true"/>
+					</Column>
+					<Column id="column3">
+						<Label text="Department" id="odept" wrapping="true"/>
+					</Column>
+					<Column id="column4">
+						<Label text="Invoice" id="oVendorCode" wrapping="true"/>
+					</Column>
+					<Column id="column44" visible="false">
+						<Label text="Status odata" wrapping="true"/>
+					</Column>
+					<Column visible="true">
+						<Label text="Created On" wrapping="true"/>
+					</Column>
+				</columns>
+			</Table>
+		</VBox>
+		<footer>
+			<OverflowToolbar id="otbFooter">
+				<ToolbarSpacer/>
+				<Button type="Emphasized" text="Scroll to Top" press="scrollUp">
+					<layoutData><OverflowToolbarLayoutData priority="NeverOverflow"/></layoutData>
+				</Button>
+			</OverflowToolbar>
+		</footer>
+	</Page>
+
+</mvc:View>
